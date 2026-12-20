@@ -46,7 +46,7 @@ export function startScene(opts: SceneOptions): () => void {
   const pctx = probe.getContext("2d", { willReadFrequently: true });
 
   const sampleEdges = (img: HTMLImageElement): Edge[] => {
-    if (!pctx) return [[233, 230, 225], [233, 230, 225]];
+    if (!pctx) return [[233, 230, 225], [233, 230, 225], [233, 230, 225]];
     pctx.drawImage(img, 0, 0, 16, 9);
     const col = (x: number): Edge => {
       const d = pctx.getImageData(x, 0, 1, 9).data;
@@ -58,7 +58,14 @@ export function startScene(opts: SceneOptions): () => void {
       }
       return [Math.round(r / 9), Math.round(g / 9), Math.round(b / 9)];
     };
-    return [col(0), col(15)];
+    const d = pctx.getImageData(0, 0, 16, 1).data;
+    let r = 0, g = 0, b = 0;
+    for (let k = 0; k < d.length; k += 4) {
+      r += d[k];
+      g += d[k + 1];
+      b += d[k + 2];
+    }
+    return [col(0), col(15), [Math.round(r / 16), Math.round(g / 16), Math.round(b / 16)]];
   };
 
   const resize = () => {
@@ -122,10 +129,19 @@ export function startScene(opts: SceneOptions): () => void {
   const rectFor = (t: number) => {
     const portrait = W < H;
     const boxH = Math.max((W * 900) / 1440, H);
-    // Rect 0: hero composition. The clip opens on a full-body view, so zoom into the upper body.
-    const s0 = Math.max(W / 1280, boxH / 720) * (portrait ? 1.25 : 1.5);
-    const r0 = { w: 1280 * s0, h: 720 * s0, x: 0, y: (portrait ? 0.1 : 0.14) * boxH };
-    r0.x = (W - r0.w) / 2;
+    // Rect 0: hero composition. The fox starts full-body on the left of the clip, so zoom in on its
+    // head and shoulders and place them right of the copy blocks (centred on portrait screens).
+    // In this clip the fox drifts from 31% to 50% of the frame width over the first ~90 frames, so the
+    // anchor follows it; that keeps the fox at one screen position while the camera orbits.
+    const FOX_X = 400 + 240 * clamp(cur / 90);
+    const FOX_Y = 144;
+    const s0 = (boxH / 720) * (portrait ? 1.5 : 1.6);
+    const r0 = {
+      w: 1280 * s0,
+      h: 720 * s0,
+      x: W * (portrait ? 0.5 : 0.46) - FOX_X * s0,
+      y: (portrait ? 0.46 : 0.5) * boxH - FOX_Y * s0,
+    };
     // Rect 1: full height. On wide screens centre it; on portrait the frame is much wider than the
     // screen, so pan across it while scrolling so the fox always stays in view.
     const r1h = portrait ? H * 0.64 : H;
@@ -154,7 +170,7 @@ export function startScene(opts: SceneOptions): () => void {
     const img = imgs[idx];
     const e = edges[idx];
     if (!img || !e) return;
-    const [L, Rr] = e;
+    const [L, Rr, T] = e;
     const rc = rectFor(tt);
 
     // Fill around the frame with its own edge colours so wide screens stay seamless.
@@ -191,12 +207,14 @@ export function startScene(opts: SceneOptions): () => void {
       ctx!.fillRect(rc.x + rc.w - feather, 0, feather, H);
     }
     if (rc.y > 0.5) {
-      const mid: Edge = [(L[0] + Rr[0]) >> 1, (L[1] + Rr[1]) >> 1, (L[2] + Rr[2]) >> 1];
-      const tg = ctx!.createLinearGradient(0, rc.y, 0, rc.y + rc.h * 0.06);
-      tg.addColorStop(0, rgb(mid, 0.9));
-      tg.addColorStop(1, rgb(mid, 0));
+      // Above the frame: its own top-row colour, feathered down into the picture.
+      ctx!.fillStyle = rgb(T);
+      ctx!.fillRect(0, 0, W, rc.y + 1);
+      const tg = ctx!.createLinearGradient(0, rc.y, 0, rc.y + rc.h * 0.08);
+      tg.addColorStop(0, rgb(T, 1));
+      tg.addColorStop(1, rgb(T, 0));
       ctx!.fillStyle = tg;
-      ctx!.fillRect(rc.x, rc.y, rc.w, rc.h * 0.06);
+      ctx!.fillRect(0, rc.y, W, rc.h * 0.08);
     }
   }
 
