@@ -12,4 +12,4 @@ npm install
 npm run dev
 ```
 
-Partner cards read `public/novu/partners.webp` (the 3x2 partner sheet); until that file is added they show plain grey placeholders.
+Partner cards are cropped from one 3x2 sheet: `public/novu/partners.webp`.
