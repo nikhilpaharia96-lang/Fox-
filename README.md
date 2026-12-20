@@ -12,4 +12,4 @@ npm install
 npm run dev
 ```
 
-The partners carousel and footer are not built yet.
+Partner cards read `public/novu/partners.webp` (the 3x2 partner sheet); until that file is added they show plain grey placeholders.

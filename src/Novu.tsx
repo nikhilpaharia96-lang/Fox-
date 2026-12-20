@@ -10,6 +10,18 @@ const HERO_IMG = "/novu/hero.webp";
 const STORY_IMG = "/novu/story.webp";
 const STORY_SMALL = "/novu/story-small.webp";
 
+const SHEET_URLS =
+  'url("/novu/partners.webp"), url("https://images.higgs.ai/?default=1&output=webp&url=https%3A%2F%2Fd8j0ntlcm91z4.cloudfront.net%2Fuser_38xzZboKViGWJOttwIXH07lWA1P%2Fhf_20261107_005542_4250aa05-1091-4015-b242-d58db718f6b7.png&w=2000&q=85")';
+
+const PARTNERS = [
+  { name: "Snow Leopard", look: "grey quilted puffer", col: 0, row: 0, tone: "#cfcdca" },
+  { name: "Hare", look: "black leather jacket", col: 1, row: 0, tone: "#55524f" },
+  { name: "Raccoon", look: "satin bomber", col: 2, row: 0, tone: "#9b9792" },
+  { name: "Owl", look: "tailored black coat", col: 0, row: 1, tone: "#9b9792" },
+  { name: "Axolotl", look: "white satin hoodie", col: 1, row: 1, tone: "#cfcdca" },
+  { name: "Red Panda", look: "chunky knit cardigan", col: 2, row: 1, tone: "#9b9792" },
+];
+
 const clamp = (v: number, a = 0, b = 1) => Math.min(b, Math.max(a, v));
 
 /** Every character is its own inline-block so it can animate. */
@@ -47,6 +59,36 @@ export default function Novu() {
   const rootRef = useRef<HTMLDivElement>(null);
   const [menuOpen, setMenuOpen] = useState(false);
   const menuRef = useRef(false);
+  const trackRef = useRef<HTMLDivElement>(null);
+  const [progress, setProgress] = useState(0.2);
+  const drag = useRef({ down: false, x: 0, left: 0, moved: false });
+
+  const slide = (dir: number) => {
+    const t = trackRef.current;
+    if (!t) return;
+    const card = t.querySelector<HTMLElement>(".n-card");
+    t.scrollBy({ left: dir * ((card?.offsetWidth ?? 300) + 20), behavior: "smooth" });
+  };
+  const onTrackScroll = () => {
+    const t = trackRef.current;
+    if (!t) return;
+    const max = t.scrollWidth - t.clientWidth;
+    setProgress(max > 0 ? 0.15 + 0.85 * (t.scrollLeft / max) : 1);
+  };
+  const dragStart = (e: React.PointerEvent) => {
+    if (e.pointerType !== "mouse") return;
+    const t = trackRef.current!;
+    drag.current = { down: true, x: e.clientX, left: t.scrollLeft, moved: false };
+    t.classList.add("dragging");
+  };
+  const dragMove = (e: React.PointerEvent) => {
+    if (!drag.current.down) return;
+    trackRef.current!.scrollLeft = drag.current.left - (e.clientX - drag.current.x);
+  };
+  const dragEnd = () => {
+    drag.current.down = false;
+    trackRef.current?.classList.remove("dragging");
+  };
   menuRef.current = menuOpen;
 
   // Everyone gets the scroll-scrubbed scene (phones included); only reduced-motion users get the stills.
@@ -227,7 +269,12 @@ export default function Novu() {
   };
 
   return (
-    <div ref={rootRef} id="top" className={`novu-page${menuOpen ? " novu-menu-open" : ""}`}>
+    <div
+      ref={rootRef}
+      id="top"
+      className={`novu-page${menuOpen ? " novu-menu-open" : ""}`}
+      style={{ ["--sheet" as string]: SHEET_URLS }}
+    >
       <div className="novu-grain" aria-hidden="true" />
       <div className="novu-vignette" aria-hidden="true" />
 
@@ -429,12 +476,90 @@ export default function Novu() {
         </section>
       </div>
 
-      {/* end marker: the partners carousel + footer go here */}
+      {/* partners carousel + footer */}
       <section className="n-partners" id="partners">
-        <div>
-          <h3>Partners</h3>
-          <p>Carousel and footer come next.</p>
+        <div className="n-p-head">
+          <div>
+            <div className="n-p-lab">03 /</div>
+            <h3>
+              <span className="ln">
+                <span>PARTNERS</span>
+              </span>
+              <span className="ln">
+                <span>WHO WEAR NOVU</span>
+              </span>
+            </h3>
+          </div>
+          <div className="n-p-ctrl">
+            <button type="button" aria-label="Previous partner" onClick={() => slide(-1)}>
+              <svg viewBox="0 0 10 10" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="1.5">
+                <path d="M6.5 1.5 L3 5 L6.5 8.5" />
+              </svg>
+            </button>
+            <button type="button" aria-label="Next partner" onClick={() => slide(1)}>
+              <svg viewBox="0 0 10 10" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="1.5">
+                <path d="M3.5 1.5 L7 5 L3.5 8.5" />
+              </svg>
+            </button>
+          </div>
         </div>
+
+        <div
+          className="n-track"
+          ref={trackRef}
+          onPointerDown={dragStart}
+          onPointerMove={dragMove}
+          onPointerUp={dragEnd}
+          onPointerLeave={dragEnd}
+          onScroll={onTrackScroll}
+        >
+          {PARTNERS.map((p, i) => (
+            <article className="n-card" key={p.name}>
+              <div
+                className="n-card-img"
+                style={{
+                  backgroundPosition: `${p.col * 50}% ${p.row * 100}%`,
+                  backgroundColor: p.tone,
+                }}
+                role="img"
+                aria-label={`${p.name} in ${p.look}`}
+              >
+                <span className="n-card-no">{String(i + 1).padStart(2, "0")}</span>
+              </div>
+              <div className="n-card-meta">
+                <b>{p.name}</b>
+                <span>{p.look}</span>
+              </div>
+            </article>
+          ))}
+        </div>
+        <div className="n-p-progress" aria-hidden="true">
+          <i style={{ transform: `scaleX(${progress})` }} />
+        </div>
+
+        <footer className="n-footer">
+          <div className="n-foot-big" aria-hidden="true">
+            Novu<sup>®</sup>
+          </div>
+          <div className="n-foot-row">
+            <p>Fully 3D fashion characters, ready to redesign digital couture.</p>
+            <nav>
+              <a href="#top" onClick={jump("top")}>
+                The Drop
+              </a>
+              <a href="#walk" onClick={jump("walk")}>
+                The Walk
+              </a>
+              <a href="#partners" onClick={jump("partners")}>
+                Partners
+              </a>
+            </nav>
+            <a href="#top" className="n-up" onClick={jump("top")}>
+              BACK TO TOP ↑
+            </a>
+          </div>
+          <div className="n-foot-fine">© 2026 Novu® London. All rights reserved.</div>
+        </footer>
       </section>
     </div>
   );
