@@ -49,12 +49,9 @@ export default function Novu() {
   const menuRef = useRef(false);
   menuRef.current = menuOpen;
 
-  // Phones and reduced motion get the stills; everyone else gets the scroll-scrubbed scene.
+  // Everyone gets the scroll-scrubbed scene (phones included); only reduced-motion users get the stills.
   const [sceneMode] = useState(
-    () =>
-      typeof window !== "undefined" &&
-      !window.matchMedia("(prefers-reduced-motion: reduce)").matches &&
-      !window.matchMedia("(max-width: 820px)").matches,
+    () => typeof window !== "undefined" && !window.matchMedia("(prefers-reduced-motion: reduce)").matches,
   );
 
   useEffect(() => {

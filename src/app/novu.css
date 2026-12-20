@@ -853,8 +853,8 @@ body.scene-on .n-dashes {
   .n-panel,
   body.scene-on .n-panel-1 {
     left: calc(24 * var(--u));
-    top: auto;
-    bottom: calc(130 * var(--u));
+    top: calc(84 * var(--u));
+    bottom: auto;
     width: calc(342 * var(--u));
   }
   .n-panel h2 {
@@ -870,8 +870,8 @@ body.scene-on .n-dashes {
   .n-dashes,
   body.scene-on .n-dashes {
     left: calc(24 * var(--u));
-    top: auto;
-    bottom: calc(92 * var(--u));
+    top: calc(322 * var(--u));
+    bottom: auto;
   }
   .n-partners h3 {
     font-size: calc(38 * var(--u));

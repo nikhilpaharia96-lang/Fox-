@@ -120,21 +120,25 @@ export function startScene(opts: SceneOptions): () => void {
   };
 
   const rectFor = (t: number) => {
+    const portrait = W < H;
     const boxH = Math.max((W * 900) / 1440, H);
     // Rect 0: hero composition. The clip opens on a full-body view, so zoom into the upper body.
-    const s0 = Math.max(W / 1280, boxH / 720) * 1.5;
-    const r0 = { w: 1280 * s0, h: 720 * s0, x: 0, y: 0.14 * boxH };
+    const s0 = Math.max(W / 1280, boxH / 720) * (portrait ? 1.25 : 1.5);
+    const r0 = { w: 1280 * s0, h: 720 * s0, x: 0, y: (portrait ? 0.1 : 0.14) * boxH };
     r0.x = (W - r0.w) / 2;
-    // Rect 1: full height, centred, so the walking figure keeps its feet in view.
-    const r1 = { w: (H * 16) / 9, h: H, x: 0, y: 0 };
+    // Rect 1: full height. On wide screens centre it; on portrait the frame is much wider than the
+    // screen, so pan across it while scrolling so the fox always stays in view.
+    const r1h = portrait ? H * 0.64 : H;
+    const r1 = { w: (r1h * 16) / 9, h: r1h, x: 0, y: portrait ? H * 0.36 : 0 };
     r1.x = (W - r1.w) / 2;
     const e = easeInOutCubic(t);
-    return {
+    const rect = {
       x: r0.x + (r1.x - r0.x) * e,
       y: r0.y + (r1.y - r0.y) * e,
       w: r0.w + (r1.w - r0.w) * e,
       h: r0.h + (r1.h - r0.h) * e,
     };
+    return rect;
   };
 
   function draw(force = false) {
