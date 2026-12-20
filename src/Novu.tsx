@@ -1,10 +1,11 @@
+"use client";
+
 import { useEffect, useRef, useState } from "react";
 import "@fontsource-variable/archivo/wdth.css";
 import "@fontsource-variable/outfit";
-import "./novu.css";
+import "./app/novu.css";
 import { startScene } from "./novu-scene";
 
-const VIDEO_URL = "/novu/scene.mp4";
 const HERO_IMG = "/novu/hero.webp";
 const STORY_IMG = "/novu/story.webp";
 const STORY_SMALL = "/novu/story-small.webp";
@@ -160,7 +161,6 @@ export default function Novu() {
       stopScene = startScene({
         canvas: $<HTMLCanvasElement>(".n-scene canvas"),
         stage: $<HTMLElement>(".n-stage"),
-        videoUrl: VIDEO_URL,
         isSmooth: () => !!lenis,
         onTick: ({ now }) => {
           lenis?.raf(now);

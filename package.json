@@ -1,22 +1,20 @@
 {
   "name": "novu-london",
-  "private": true,
   "version": "1.0.0",
-  "type": "module",
-  "scripts": { "dev": "vite", "build": "tsc --noEmit && vite build", "preview": "vite preview" },
+  "private": true,
+  "scripts": { "dev": "next dev", "build": "next build", "start": "next start" },
   "dependencies": {
     "@fontsource-variable/archivo": "^5.2.0",
     "@fontsource-variable/outfit": "^5.2.0",
     "lenis": "1.1.13",
-    "mp4box": "0.5.2",
-    "react": "^18.3.1",
-    "react-dom": "^18.3.1"
+    "next": "16.2.2",
+    "react": "19.2.4",
+    "react-dom": "19.2.4"
   },
   "devDependencies": {
-    "@types/react": "^18.3.12",
-    "@types/react-dom": "^18.3.1",
-    "@vitejs/plugin-react": "^4.3.4",
-    "typescript": "^5.6.3",
-    "vite": "^5.4.11"
+    "@types/node": "^20",
+    "@types/react": "^19",
+    "@types/react-dom": "^19",
+    "typescript": "^5"
   }
 }
